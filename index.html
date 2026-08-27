@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colour Challenge | CraftyKitsCo</title>
+
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #fffaf5;
+    color: #302a27;
+  }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 36px 20px 50px;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 32px 20px 26px;
+    background: #f8e9df;
+    border-radius: 28px;
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(34px, 7vw, 58px);
+    letter-spacing: -2px;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .panel {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    margin: 18px 0;
+    box-shadow: 0 5px 20px rgba(50,40,30,.07);
+  }
+
+  h2 {
+    margin-top: 0;
+    font-size: 24px;
+  }
+
+  .mode-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  button {
+    border: 0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #302a27;
+    color: white;
+    transition: transform .15s, opacity .15s;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    opacity: .9;
+  }
+
+  button.secondary {
+    background: #eee5df;
+    color: #302a27;
+  }
+
+  .palette {
+    display: flex;
+    gap: 10px;
+    margin: 18px 0;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    height: 82px;
+    flex: 1 1 120px;
+    min-width: 100px;
+    border-radius: 16px;
+    position: relative;
+    border: 1px solid rgba(0,0,0,.06);
+  }
+
+  .swatch span {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    background: rgba(255,255,255,.78);
+    padding: 4px 7px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .challenge {
+    background: #f4f0ff;
+    border-radius: 18px;
+    padding: 18px;
+    margin-top: 16px;
+  }
+
+  .challenge strong {
+    font-size: 19px;
+  }
+
+  .result {
+    min-height: 28px;
+    margin: 12px 0;
+    font-weight: 700;
+  }
+
+  .timer {
+    font-size: 46px;
+    text-align: center;
+    font-weight: 800;
+    margin: 10px 0;
+    letter-spacing: 2px;
+  }
+
+  .timer-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .ideas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .idea {
+    background: #faf7f4;
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+
+  .idea.selected {
+    border-color: #302a27;
+  }
+
+  .idea small {
+    display: block;
+    margin-top: 5px;
+    opacity: .65;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 13px;
+    opacity: .6;
+  }
+
+  @media(max-width:650px) {
+    .mode-buttons,
+    .ideas {
+      grid-template-columns: 1fr;
+    }
+
+    .swatch {
+      min-width: 80px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+  <section class="hero">
+    <h1>🎨 COLOUR CHALLENGE</h1>
+    <p>Pick a palette. Pick a challenge. Set the timer. Start creating!</p>
+  </section>
+
+  <section class="panel">
+    <h2>1. Choose your challenge</h2>
+
+    <div class="mode-buttons">
+      <button onclick="newChallenge('easy')">Easy Peasy</button>
+      <button onclick="newChallenge('creative')">Get Creative</button>
+      <button onclick="newChallenge('chaos')">Chaos Mode</button>
+    </div>
+
+    <div class="challenge">
+      <strong id="challengeTitle">Ready?</strong>
+      <p id="challengeText">
+        Choose a mode above and we'll give you a painting challenge.
+      </p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Pick your palette</h2>
+
+    <p>
+      Don't overthink it — click <b>Surprise Me!</b> or choose a palette below.
+    </p>
+
+    <div class="ideas" id="paletteChoices"></div>
+
+    <div id="palette" class="palette"></div>
+
+    <button onclick="randomPalette()">Surprise Me!</button>
+
+    <div class="result" id="paletteName"></div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Choose what to paint</h2>
+
+    <div class="ideas">
+
+      <div class="idea" onclick="pickIdea(this,'Something from nature')">
+        🌿 <b>Something from nature</b>
+        <small>Flower, leaf, landscape...</small>
+      </div>
+
+      <div class="idea" onclick="pickIdea(this,'Something you love')">
+        💕 <b>Something you love</b>
+        <small>A person, place, pet or thing.</small>
+      </div>
+
+      <div class="idea" onclick="pickIdea(this,'Something abstract')">
+        🌀 <b>Something abstract</b>
+        <small>Shapes, lines, textures and colour.</small>
+      </div>
+
+      <div class="idea" onclick="pickIdea(this,'Something completely random')">
+        🎲 <b>Something random</b>
+        <small>Let your imagination decide.</small>
+      </div>
+
+    </div>
+
+    <div class="result" id="ideaResult"></div>
+  </section>
+
+  <section class="panel">
+    <h2>4. Set your timer</h2>
+
+    <div class="timer" id="timer">03:00</div>
+
+    <div class="timer-buttons">
+      <button class="secondary" onclick="setTimer(60)">1 min</button>
+      <button class="secondary" onclick="setTimer(180)">3 mins</button>
+      <button class="secondary" onclick="setTimer(300)">5 mins</button>
+      <button onclick="startTimer()">▶ Start</button>
+      <button class="secondary" onclick="resetTimer()">↺ Reset</button>
+    </div>
+  </section>
+
+  <section class="panel">
+
+    <h2>Bonus rules</h2>
+
+    <p>Want to make it harder? Choose one:</p>
+
+    <div class="ideas">
+
+      <div class="idea" onclick="bonus(this,'Use only 3 colours')">
+        🎨 <b>3 colours only</b>
+      </div>
+
+      <div class="idea" onclick="bonus(this,'No black allowed')">
+        🖤 <b>No black</b>
+      </div>
+
+      <div class="idea" onclick="bonus(this,'Use your non-dominant hand')">
+        ✋ <b>Other hand</b>
+      </div>
+
+      <div class="idea" onclick="bonus(this,'You must mix at least 2 new colours')">
+        🧪 <b>Mix it up</b>
+      </div>
+
+      <div class="idea" onclick="bonus(this,'You cannot use your paintbrush normally — experiment!')">
+        🖌️ <b>Break the rules</b>
+      </div>
+
+      <div class="idea" onclick="bonus(this,'Add one unexpected thing to your painting')">
+        👀 <b>Add the unexpected</b>
+      </div>
+
+    </div>
+
+    <div class="result" id="bonusResult"></div>
+
+  </section>
+
+  <div class="footer">
+    Together We Create ✨ · CraftyKitsCo
+  </div>
+
+</div>
+
+<script>
+
+const palettes = [
+  {name:"Sunset", colors:["#F6B26B","#F28E8E","#D77AC2","#8E6BBE"]},
+  {name:"Dreamy", colors:["#F3B6D2","#B99BE8","#91C8E4","#FFF8F0"]},
+  {name:"Garden", colors:["#A8C69F","#5B8063","#E9C46A","#FFF4D6"]},
+  {name:"Ocean", colors:["#7CC6D9","#3185A6","#275D73","#F5F2E8"]},
+  {name:"Earthy", colors:["#C97B63","#A85D3A","#D5A34A","#F3E5C8"]},
+  {name:"Citrus", colors:["#FFD166","#F4A261","#E76F51","#78A65A"]},
+  {name:"Berry", colors:["#F284A5","#C94C70","#7B3F78","#F3D7E3"]},
+  {name:"Cool Blue", colors:["#B8D8E8","#72AFC6","#527FA3","#D9D1ED"]}
+];
+
+const challenges = {
+
+  easy: [
+    ["Three Colours", "Create a painting using only three colours from your palette."],
+    ["Monochrome", "Choose one colour and create at least three different shades."],
+    ["Warm or Cool", "Decide whether your palette feels warm or cool and make a painting to match."]
+  ],
+
+  creative: [
+    ["Colour Story", "Create a painting that shows a mood using your chosen palette."],
+    ["Turn It Into Something", "Start with three random shapes. Turn them into a picture."],
+    ["Opposites Attract", "Use the strongest contrast in your palette to make one part really stand out."]
+  ],
+
+  chaos: [
+    ["Wrong Hand", "Paint for the first minute using your non-dominant hand."],
+    ["Secret Ingredient", "Add one colour that isn't in your palette — but only at the very end."],
+    ["Pass It On", "Paint for 60 seconds, then let someone else add to your painting."],
+    ["Eyes Closed", "Close your eyes and add three brushstrokes. No peeking!"]
+  ]
+};
+
+let currentSeconds = 180;
+let interval = null;
+
+function renderPaletteChoices() {
+
+  const el = document.getElementById("paletteChoices");
+
+  el.innerHTML = "";
+
+  palettes.forEach((p,i) => {
+
+    const d = document.createElement("div");
+
+    d.className = "idea";
+
+    d.innerHTML =
+      "🎨 <b>" + p.name + "</b><small>" +
+      p.colors.length + " colours</small>";
+
+    d.onclick = () => showPalette(i);
+
+    el.appendChild(d);
+
+  });
+
+}
+
+function showPalette(i) {
+
+  const p = palettes[i];
+
+  document.getElementById("paletteName").textContent =
+    "Your palette: " + p.name;
+
+  document.getElementById("palette").innerHTML =
+    p.colors.map((c,j) =>
+      `<div class="swatch" style="background:${c}">
+        <span>${c}</span>
+      </div>`
+    ).join("");
+
+}
+
+function randomPalette() {
+
+  showPalette(
+    Math.floor(Math.random() * palettes.length)
+  );
+
+}
+
+function newChallenge(mode) {
+
+  const item =
+    challenges[mode][
+      Math.floor(Math.random() * challenges[mode].length)
+    ];
+
+  document.getElementById("challengeTitle").textContent = item[0];
+
+  document.getElementById("challengeText").textContent = item[1];
+
+  randomPalette();
+
+}
+
+function pickIdea(el,text) {
+
+  document.querySelectorAll('#ideaResult')
+    .forEach(x => x.textContent = "Painting idea: " + text);
+
+  document.querySelectorAll('.ideas .idea')
+    .forEach(x => x.classList.remove('selected'));
+
+  el.classList.add('selected');
+
+}
+
+function bonus(el,text) {
+
+  document.getElementById("bonusResult").textContent =
+    "Bonus rule: " + text;
+
+  el.parentElement
+    .querySelectorAll('.idea')
+    .forEach(x => x.classList.remove('selected'));
+
+  el.classList.add('selected');
+
+}
+
+function formatTime(s) {
+
+  const m =
+    String(Math.floor(s / 60)).padStart(2,'0');
+
+  const sec =
+    String(s % 60).padStart(2,'0');
+
+  return m + ":" + sec;
+
+}
+
+function setTimer(s) {
+
+  clearInterval(interval);
+
+  currentSeconds = s;
+
+  document.getElementById("timer").textContent =
+    formatTime(currentSeconds);
+
+}
+
+function startTimer() {
+
+  clearInterval(interval);
+
+  interval = setInterval(() => {
+
+    currentSeconds--;
+
+    document.getElementById("timer").textContent =
+      formatTime(currentSeconds);
+
+    if(currentSeconds <= 0) {
+
+      clearInterval(interval);
+
+      document.getElementById("timer").textContent =
+        "TIME! 🎉";
+
+      alert(
+        "Time's up! Put your paintbrush down and admire your creation 🎨"
+      );
+
+    }
+
+  }, 1000);
+
+}
+
+function resetTimer() {
+
+  setTimer(180);
+
+}
+
+renderPaletteChoices();
+
+randomPalette();
+
+</script>
+
+</body>
+</html>
